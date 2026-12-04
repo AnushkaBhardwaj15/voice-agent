@@ -7,7 +7,7 @@ async function llm(userText = ''){
             Authorization: `Bearer ${API_KEY}`
         },
         body: JSON.stringify({ 
-            model: 'gpt-5.6',
+            model: 'gpt-5',
             input: userText,
         }),
     
@@ -24,6 +24,33 @@ async function llm(userText = ''){
     return textOutput?.text ?? '';
 }
 
+//speech to voice
+
+async function speak(text = ''){
+    await fetch('https://api.openai.com/v1/audio/speech', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${API_KEY}`
+        },
+        body: JSON.stringify({ 
+            model: 'gpt-40-mini-tts',
+            input: text,
+            voice: 'Marin',
+            instructions: 'Speak in a cheerful, warm and natural tone.'
+        }),
+    
+    });
+
+//playing the audio - agent version 
+    const audioBlob = await response.blob();
+
+    const audioUrl = URL.createObjectURL(audioBlob);
+    const audio = new Audio(audioUrl);
+    await audio.play();
+
+    audio.oneneded = () => URL.revokeObjectURL(audioUrl);
+}
 
 async function main(){
     //Speech to text
@@ -47,6 +74,7 @@ async function main(){
         const textResponse = await llm(transcript);
         console.log(`Agent: ${textResponse}`);
         
+        await speak(textResponse);
     };
 
 speechRecognition.start();
